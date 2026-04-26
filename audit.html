@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FinAudit Pro — Աուդիտ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+  <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --card: #161616;
+      --border: #222;
+      --accent: #c8f060;
+      --accent2: #60d0d0;
+      --accent3: #f060a0;
+      --text: #e8e8e8;
+      --muted: #555;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Armenian', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 100px 24px;
+    }
+
+    /* ── GRID BG ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(rgba(200,240,96,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(200,240,96,0.02) 1px, transparent 1px);
+      background-size: 50px 50px;
+      z-index: -1;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: 20px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(13,13,13,0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+    }
+    .nav-logo { font-family: 'Space Mono', monospace; color: var(--accent); letter-spacing: 2px; }
+
+    /* ── MAIN WRAPPER ── */
+    .content-wrapper {
+      width: 100%;
+      max-width: 600px;
+      position: relative;
+    }
+
+    /* ── INTRO / HOW IT WORKS (Քայլ առ քայլ) ── */
+    #how-it-works {
+      animation: fadeIn 0.8s ease;
+    }
+
+    .hero-title {
+      font-size: 32px;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+    .hero-title span { color: var(--accent); }
+
+    .step-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 30px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      transition: 0.3s;
+    }
+    .step-box:hover { border-color: var(--accent); }
+    .step-box h3 {
+      font-family: 'Space Mono', monospace;
+      color: var(--accent);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    /* ── CALCULATOR (Սկզբում թաքնված է) ── */
+    #calc-section {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 40px;
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      animation: slideIn 0.5s ease-out;
+    }
+
+    .input-group { margin-bottom: 24px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
+    input {
+      width: 100%; padding: 14px; background: #000; border: 1px solid var(--border);
+      color: var(--accent); border-radius: 10px; outline: none; font-family: 'Space Mono', monospace;
+    }
+    input:focus { border-color: var(--accent); }
+
+    .btn-action {
+      background: var(--accent); color: #000; border: none;
+      padding: 18px; border-radius: 10px; width: 100%;
+      font-weight: 700; cursor: pointer; font-family: 'Space Mono', monospace;
+      font-size: 14px; transition: 0.3s;
+    }
+    .btn-action:hover { opacity: 0.8; transform: translateY(-2px); }
+
+    /* ── RESULTS ── */
+    .result-box {
+      margin-top: 30px; padding: 25px; border-radius: 15px;
+      background: #000; display: none; border: 1px solid var(--border);
+    }
+    .stat-line { display: flex; justify-content: space-between; margin-bottom: 10px; font-family: 'Space Mono', monospace; }
+    .advice-container { margin-top: 20px; font-size: 14px; line-height: 1.6; border-top: 1px solid var(--border); padding-top: 15px; color: #ccc; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideIn { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">FinAudit PRO</div>
+  <a href="index.html" style="color: var(--muted); text-decoration: none; font-size: 11px;">ԳԼԽԱՎՈՐ</a>
+</nav>
+
+<div class="content-wrapper">
+
+  <div id="how-it-works">
+    <h1 class="hero-title">Ինչպե՞ս է կատարվում <span>աուդիտը</span></h1>
+    
+    <div class="step-box">
+      <h3>STEP_01</h3>
+      <p>Դուք մուտքագրում եք Ձեր եկամուտները և ծախսերը։ Մենք չենք պահում Ձեր տվյալները, ամեն ինչ անանուն է։</p>
+    </div>
+
+    <div class="step-box">
+      <h3>STEP_02</h3>
+      <p>Python-ը վերլուծում է Ձեր բյուջեն ըստ 50/30/20 համաշխարհային ստանդարտի։</p>
+    </div>
+
+    <div class="step-box" style="margin-bottom: 40px;">
+      <h3>STEP_03</h3>
+      <p>Դուք ստանում եք կոնկրետ թվային խորհուրդներ՝ որ ծախսը կրճատել և որքանով։</p>
+    </div>
+
+    <button class="btn-action" onclick="showCalculator()">ՀԱՍԿԱՆԱԼԻ Է, ՍԿՍԵԼ →</button>
+  </div>
+
+  <div id="calc-section">
+    <h2 style="margin-bottom: 30px; text-align: center;">Ֆինանսական <span>Անալիզ</span></h2>
+    
+    <div class="input-group">
+      <label>ԱՄՍԱԿԱՆ ԵԿԱՄՈՒՏ (֏)</label>
+      <input type="number" id="income" placeholder="400000">
+    </div>
+    
+    <div class="input-group">
+      <label>ԿԱՐԻՔՆԵՐ (Տուն, սնունդ, կոմունալ)</label>
+      <input type="number" id="needs" placeholder="200000">
+    </div>
+
+    <div class="input-group" style="margin-bottom: 35px;">
+      <label>ՑԱՆԿՈՒԹՅՈՒՆՆԵՐ (Ժամանց, գնումներ)</label>
+      <input type="number" id="wants" placeholder="100000">
+    </div>
+
+    <button py-click="run_python_audit" class="btn-action">ՎԵՐԼՈՒԾԵԼ ՀԻՄԱ</button>
+
+    <div id="result-box" class="result-box">
+      <div class="stat-line">ԿԱՐԻՔՆԵՐ: <span id="res-needs"></span></div>
+      <div class="stat-line">ՑԱՆԿՈՒԹՅՈՒՆՆԵՐ: <span id="res-wants"></span></div>
+      <div class="stat-line">ԽՆԱՅՈՂՈՒԹՅՈՒՆ: <span id="res-save"></span></div>
+      <div id="python-advice" class="advice-container"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function showCalculator() {
+    document.getElementById('how-it-works').style.display = 'none';
+    document.getElementById('calc-section').style.display = 'block';
+  }
+</script>
+
+<script type="py">
+from pyscript import document
+
+def run_python_audit(event):
+    try:
+        inc = float(document.querySelector("#income").value)
+        nds = float(document.querySelector("#needs").value)
+        wnt = float(document.querySelector("#wants").value)
+    except:
+        return
+
+    sav = inc - (nds + wnt)
+    p_nds = (nds / inc) * 100
+    p_wnt = (wnt / inc) * 100
+    p_sav = (sav / inc) * 100
+
+    # Ցուցիչ արդյունքները
+    document.querySelector("#result-box").style.display = "block"
+    
+    document.querySelector("#res-needs").innerText = f"{p_nds:.1f}%"
+    document.querySelector("#res-wants").innerText = f"{p_wnt:.1f}%"
+    document.querySelector("#res-save").innerText = f"{p_sav:.1f}%"
+
+    # Python Advisor Logic
+    advice = "<b>💡 ԽՈՐՀՈՒՐԴՆԵՐ:</b><br>"
+    
+    if p_nds > 50:
+        advice += f"<p>• Կրճատեք կարիքների ծախսը {int(nds - inc*0.5):,} ֏-ով:</p>"
+    if p_wnt > 30:
+        advice += f"<p>• Ժամանցի ծախսը շատ է, կրճատեք {int(wnt - inc*0.3):,} ֏-ով:</p>"
+    if p_sav < 20:
+        advice += f"<p>• Ձեր խնայողությունը թիրախից ցածր է {int(inc*0.2 - sav):,} ֏-ով:</p>"
+    if p_nds <= 50 and p_wnt <= 30 and p_sav >= 20:
+        advice += "<p style='color:#c8f060'>• Բրավո՜: Ձեր բյուջեն իդեալական է:</p>"
+
+    document.querySelector("#python-advice").innerHTML = advice
+</script>
+
+</body>
+</html>
